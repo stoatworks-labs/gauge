@@ -345,8 +345,10 @@ def check_wasm():
 
     # A header or source added to source/ since the build is an input the
     # build never saw. The two registrations are left out on purpose (the page
-    # constructs the class itself), so they are not expected in the manifest.
-    registrations = {"source/EffectPlugin.cpp", "source/SourcePlugin.cpp"}
+    # constructs the class itself), and so is the Arena preset installer (the
+    # page links demo/wasm/arena_presets_stub.cpp in its place: it has no
+    # Resolume preset folder), so they are not expected in the manifest.
+    registrations = {"source/EffectPlugin.cpp", "source/SourcePlugin.cpp", "source/ArenaPresets.cpp"}
     for name in sorted(os.listdir(os.path.join(REPO, "source"))):
         path = f"source/{name}"
         if (name.endswith(".h") or name.endswith(".cpp")) and path not in recorded and path not in registrations:

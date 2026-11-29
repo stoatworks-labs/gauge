@@ -1,8 +1,11 @@
 #include "Gauge.h"
 
+#include "ArenaPresets.h"
+
 #include "Controls.h"
 #include "Diag.h"
 #include "Font.h"
+#include "GLState.h"
 #include "Lettering.h"
 #include "Shaders.h"
 
@@ -24,6 +27,12 @@ constexpr int kClockVotes = 4;
 
 /// Seconds of host time one frame may advance the clock by.
 constexpr double kMaxFrameDelta = 0.25;
+
+/// A draw whose host time moved by less than this is a repeat of the last
+/// instant (the fleet's guard).
+constexpr double kRepeatSeconds = 0.0005;
+/// More repeats in a row than this is a stopped host clock.
+constexpr int kMaxRepeats = 8;
 
 constexpr double kPi = 3.14159265358979323846;
 
@@ -105,6 +114,18 @@ const char* groupOf( Kind kind )
 } // namespace
 
 //---------------------------------------------------------------------------
+namespace
+{
+// The preset installer logs once, from the first constructor in Resolume, which
+// can come before InitGL has opened the log: open it here (idempotent, and
+// mkdir(2) rather than a shell) rather than lose the line.
+void presetLog( const std::string& message )
+{
+	gauge::diag::init();
+	gauge::diag::info( message );
+}
+} // namespace
+
 GaugePlugin::GaugePlugin( bool effect ) :
 	isEffect( effect )
 {
@@ -169,7 +190,15 @@ GaugePlugin::GaugePlugin( bool effect ) :
 	declare();
 
 	FFGLLog::LogToHost( effect ? "Created Gauge effect" : "Created Gauge Leader source" );
-	diag::init();
+
+	//No diag::init() here. A constructor has to take microseconds: Arena
+	//constructs a plugin on one thread while it deinitialises another, and a
+	//slow one is deleted mid-instantiate. The log folder is made in InitGL
+	//(`gutest --construct`).
+
+	// Resolume's own preset menu: write the bundled presets into its preset
+	// folder before Arena reads it. Once per process; nothing outside Resolume.
+	stoatworks::arena_presets::installBundled( &presetLog );
 }
 
 void GaugePlugin::declare()
@@ -249,6 +278,15 @@ int GaugePlugin::option( Kind kind, int count ) const
 //---------------------------------------------------------------------------
 FFResult GaugePlugin::InitGL( const FFGLViewportStruct* vp )
 {
+	//The log, the first time any instance gets a context. Not in the
+	//constructor: see there.
+	diag::init();
+
+	//The host's GL state, given back on load as on every draw: the quad's
+	//scoped bindings leave no vertex array and no array buffer, the font's
+	//upload an unpack alignment of 1. See GLState.h.
+	const HostGLState hostState;
+
 	diag::info( std::string( "GL vendor=" ) + glStringOrUnknown( GL_VENDOR ) + " renderer=" + glStringOrUnknown( GL_RENDERER )
 	            + " version=" + glStringOrUnknown( GL_VERSION ) );
 
@@ -353,6 +391,7 @@ bool GaugePlugin::compileShaders()
 
 FFResult GaugePlugin::DeInitGL()
 {
+	const HostGLState hostState;
 	captureShader.FreeGLResources();
 	compositeShader.FreeGLResources();
 	copyShader.FreeGLResources();
@@ -381,35 +420,87 @@ void GaugePlugin::SetBeatInfo( float bpm, float barPhase )
 	transport.SetBeatInfo( bpm, barPhase );
 }
 
-//The unit voting is readout's, unchanged: the ratio of the host's clock delta
-//to a steady clock's names the unit outright.
-double GaugePlugin::nowSeconds()
+//---------------------------------------------------------------------------
+// The clock: this draw's step, in seconds.
+//
+// **The unit.** Readout's voting, unchanged: the ratio of the host's clock
+// delta to a steady clock's names the unit outright (Resolume sends
+// milliseconds, the harness and oxbow seconds). Until four frames agree the
+// film runs on the wall clock: wrong in origin, right in rate.
+//
+// **The hand-over.** The frame the vote settles on -- or any frame that moves
+// between the wall's clock and the host's -- steps by its own time on the
+// wall, and the host's reading is the origin from there. The step used to be
+// taken ACROSS the two clocks (the host's reading less the wall's), two
+// unrelated origins, so it was always clamped to the 0.25 s limit: the film
+// leapt six frames at 24 fps a few frames after the plugin started, and a
+// leader's first count was a quarter of a second short (`gutest --clock`).
+//
+// **A repeat is not a frame.** Resolume draws each instant two or more times
+// (the preview, the output, the thumbnails) with SetTime repeating the same
+// time. A draw whose host time moved by less than kRepeatSeconds (and not
+// backwards) steps nothing, and leaves the vote and the last readings where
+// the instant's first draw left them, for up to kMaxRepeats in a row; past
+// that the host's clock has stopped and every draw counts again (on the
+// host's clock that still advances nothing). Before the vote settled, the
+// wall ran on between the draws of one instant, so the strip and the
+// countdown depended on how many times Arena drew each frame
+// (`gutest --clock`, and `--repeat 3` against `--repeat 1` in verify.sh).
+//---------------------------------------------------------------------------
+double GaugePlugin::stepSeconds( bool& repeat )
 {
-	const double wallNow = wallSeconds();
-	if( wallStart < 0.0 )
-		wallStart = wallNow;
-	if( !hostTimeSeen || hostTime < 0.0 )
-		return wallNow - wallStart;
+	repeat            = false;
+	const double wall = wallOverride >= 0.0 ? wallOverride : wallSeconds();
+	const bool host   = hostTimeSeen && hostTime >= 0.0;
 
-	const double raw = hostTime;
-	if( clockScale == 0.0 && lastRawTime >= 0.0 && lastWallTime >= 0.0 )
+	if( counted && host && lastRawTime >= 0.0 )
 	{
-		const double hostDelta = raw - lastRawTime;
-		const double wallDelta = wallNow - lastWallTime;
-		if( hostDelta > 0.0 && wallDelta >= 0.0005 )
+		const double moved = ( hostTime - lastRawTime ) * ( clockScale > 0.0 ? clockScale : 1.0 );
+		if( moved >= 0.0 && moved < kRepeatSeconds )
 		{
-			const double ratio = hostDelta / wallDelta;
-			if( ratio > 0.1 && ratio < 10.0 )
-				++secondsVotes;
-			else if( ratio > 100.0 && ratio < 10000.0 )
-				++millisVotes;
-			if( secondsVotes >= kClockVotes || millisVotes >= kClockVotes )
-				clockScale = millisVotes > secondsVotes ? 0.001 : 1.0;
+			if( ++repeatRun <= kMaxRepeats )
+			{
+				repeat = true;
+				return 0.0;
+			}
 		}
+		else
+			repeatRun = 0;
 	}
-	lastRawTime  = raw;
-	lastWallTime = wallNow;
-	return clockScale != 0.0 ? raw * clockScale : wallNow - wallStart;
+
+	if( host )
+	{
+		if( clockScale == 0.0 && lastRawTime >= 0.0 && lastWallTime >= 0.0 )
+		{
+			const double hostDelta = hostTime - lastRawTime;
+			const double wallDelta = wall - lastWallTime;
+			if( hostDelta > 0.0 && wallDelta >= 0.0005 )
+			{
+				const double ratio = hostDelta / wallDelta;
+				if( ratio > 0.1 && ratio < 10.0 )
+					++secondsVotes;
+				else if( ratio > 100.0 && ratio < 10000.0 )
+					++millisVotes;
+				if( secondsVotes >= kClockVotes || millisVotes >= kClockVotes )
+					clockScale = millisVotes > secondsVotes ? 0.001 : 1.0;
+			}
+		}
+		lastRawTime  = hostTime;
+		lastWallTime = wall;
+	}
+
+	const bool onHost        = host && clockScale != 0.0;
+	const double hostSeconds = onHost ? hostTime * clockScale : 0.0;
+	double step              = 0.0;
+	if( counted )
+		//On the host's clock, the host's step; on the wall, or moving between
+		//the two, the wall's own.
+		step = onHost && lastOnHost ? hostSeconds - lastStepHost : wall - lastStepWall;
+	counted      = true;
+	lastOnHost   = onHost;
+	lastStepWall = wall;
+	lastStepHost = hostSeconds;
+	return std::clamp( step, 0.0, kMaxFrameDelta );
 }
 
 void GaugePlugin::readAudio()
@@ -541,21 +632,29 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 			return FF_FAIL;
 	}
 
-	//The host's viewport, before anything of ours changes it.
-	GLint hostViewport[ 4 ] = { 0, 0, 0, 0 };
-	glGetIntegerv( GL_VIEWPORT, hostViewport );
+	//The host's state, put back on every way out (GLState.h); its viewport,
+	//before anything of ours changes it.
+	const HostGLState hostState;
+	const GLint* hostViewport = hostState.viewport;
 	const int width  = isEffect ? static_cast< int >( input->Width ) : std::max( hostViewport[ 2 ], 1 );
 	const int height = isEffect ? static_cast< int >( input->Height ) : std::max( hostViewport[ 3 ], 1 );
 
 	//-----------------------------------------------------------------------
 	// The clock. Everything absolute stays here, in double.
 	//-----------------------------------------------------------------------
-	const double now = nowSeconds();
-	double dt        = 0.0;
-	if( lastNow >= 0.0 )
-		dt = std::clamp( now - lastNow, 0.0, kMaxFrameDelta );
-	lastNow = now;
-	transport.Advance( dt );
+	//A repeat of the last instant steps nothing and exposes nothing: it draws
+	//the strip as it stands, through the shutter the instant's first draw
+	//had. The blur is the film's movement over the host frame, and that frame
+	//is the instant's, however many times it is drawn: with this draw's step
+	//(0) a repeat had no blur, so of the preview and the output in Resolume
+	//only the first drawn was blurred.
+	bool repeat     = false;
+	const double dt = stepSeconds( repeat );
+	if( !repeat )
+	{
+		transport.Advance( dt );
+		exposureSeconds = dt;
+	}
 	readAudio();
 
 	//-----------------------------------------------------------------------
@@ -699,13 +798,13 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 		view = camera::Strip( format, width, height, controls::SizeFraction( values[ K_SIZE ] ),
 		                      controls::AngleDegrees( values[ K_ANGLE ] ), controls::PositionFraction( values[ K_POSITION ] ),
 		                      stripOffset );
-		moveFrames = travel * dt * shutter;
+		moveFrames = travel * exposureSeconds * shutter;
 	}
 	else
 	{
 		const double centre = static_cast< double >( gate ) + 0.5 + controls::RackFrames( values[ K_RACK ] ) + drift;
 		view = camera::Cell( format, width, height, controls::Framing( values[ K_FRAMING ] ), centre );
-		moveFrames = driftFps * dt * shutter;
+		moveFrames = driftFps * exposureSeconds * shutter;
 	}
 	const double moveMm = moveFrames * format.pitch;
 	int taps            = 1;
@@ -823,7 +922,7 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 		contentFor( index, kind, v );
 		return kind == C_LIVE || kind == C_HELD;
 	};
-	if( held )
+	if( held && !repeat )
 	{
 		if( mode == controls::kModeCell )
 		{
@@ -868,8 +967,6 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 			}
 		}
 		ring.Unbind();
-		glBindTexture( GL_TEXTURE_2D, 0 );
-		glUseProgram( 0 );
 	}
 
 	//-----------------------------------------------------------------------
@@ -921,23 +1018,19 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	glViewport( hostViewport[ 0 ], hostViewport[ 1 ], hostViewport[ 2 ], hostViewport[ 3 ] );
 	{
 		FFGLShader& s = compositeShader;
-		ScopedShaderBinding shaderBinding( s.GetGLID() );
-		ScopedSamplerActivation unit0( 0 );
-		//The source has no clip; its sampler gets a real texture it never reads,
-		//because a sampler on texture 0 is "unloadable" to some drivers.
-		Scoped2DTextureBinding inputBinding( isEffect ? input->Handle : fontTexture );
-		ScopedSamplerActivation unit1( 1 );
-		ScopedTextureBinding heldBinding( GL_TEXTURE_2D_ARRAY, ring.Texture() );
-		ScopedSamplerActivation unit2( 2 );
-		Scoped2DTextureBinding contentBinding( contentTexture );
-		ScopedSamplerActivation unit3( 3 );
-		Scoped2DTextureBinding spectrumBinding( spectrumTexture );
-		ScopedSamplerActivation unit4( 4 );
-		Scoped2DTextureBinding fontBinding( fontTexture );
-		ScopedSamplerActivation unit5( 5 );
-		Scoped2DTextureBinding glyphBinding( glyphTexture );
-		ScopedSamplerActivation unit6( 6 );
-		Scoped2DTextureBinding metricsBinding( metricsTexture );
+		glUseProgram( s.GetGLID() );
+		//Bound by hand: seven interleaved scoped pairs do not unwind (GLState.h),
+		//and the host's bindings come back with hostState. The source has no
+		//clip; its sampler gets a real texture it never reads, because a sampler
+		//on texture 0 is "unloadable" to some drivers.
+		bindUnit( 0, GL_TEXTURE_2D, isEffect ? input->Handle : fontTexture );
+		bindUnit( 1, GL_TEXTURE_2D_ARRAY, ring.Texture() );
+		bindUnit( 2, GL_TEXTURE_2D, contentTexture );
+		bindUnit( 3, GL_TEXTURE_2D, spectrumTexture );
+		bindUnit( 4, GL_TEXTURE_2D, fontTexture );
+		bindUnit( 5, GL_TEXTURE_2D, glyphTexture );
+		bindUnit( 6, GL_TEXTURE_2D, metricsTexture );
+		glActiveTexture( GL_TEXTURE0 );
 
 		s.Set( "InputTexture", 0 );
 		s.Set( "Held", 1 );
@@ -1028,6 +1121,7 @@ FFResult GaugePlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 		s.Set( "MixAmount", isEffect ? std::clamp( values[ K_MIX ], 0.0f, 1.0f ) : 1.0f );
 		s.Set( "Perturb", perturb );
 		quad.Draw();
+		glUseProgram( 0 );
 	}
 
 	started = true;
@@ -1083,6 +1177,11 @@ FFResult GaugePlugin::SetTextParameter( unsigned int index, const char* v )
 void GaugePlugin::SetClockScaleForTest( double scale )
 {
 	clockScale = scale;
+}
+
+void GaugePlugin::SetWallForTest( double seconds )
+{
+	wallOverride = seconds;
 }
 
 void GaugePlugin::SetTransportForTest( double bpm, double barPhase )

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Contact Strip" uniqueId="GU01" className="SW Gauge">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW Gauge" type="DryWetEffect" uniqueTypeId="GU01" uniqueId="5413615207392" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW Gauge" type="FFGLEffect" uniqueTypeId="GU01" uniqueId="9047399373986" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamChoice name="Format" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Stock" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Squeeze" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Fit" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <Param name="Edge Print" T="BOOL" default="1" value="1"/>
+        <Param name="Soundtracks" T="BOOL" default="1" value="1"/>
+        <ParamChoice name="Mode" T="FLOAT" default="0" value="1" storeChoices="0"/>
+        <ParamRange name="Framing" T="DOUBLE" default="0.699999988079071" value="0.699999988079071">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Rack" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Drift" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Size" T="DOUBLE" default="0.5981040000915527" value="0.5981">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Angle" T="DOUBLE" default="0.5" value="0.4583">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Position" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Travel" T="DOUBLE" default="0.7183951139450073" value="0.7184">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Shutter" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Rate" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Frames" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Pop Frame" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Holes" T="FLOAT" default="0" value="1" storeChoices="0"/>
+        <ParamChoice name="Surround" T="FLOAT" default="0" value="3" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="GU01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

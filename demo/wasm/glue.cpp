@@ -120,10 +120,9 @@ Kind kindAt( Instance* instance, int index )
 extern "C"
 {
 //---------------------------------------------------------------------------
-// The plugin's log. Diag.cpp opens it in its constructor (diag::init), so
-// this must run before the first gu_new: a directory in the page's in-memory
-// file system, named through the override Diag.cpp reads. Its own `mkdir -p`
-// goes through system(), which a browser does not have.
+// The plugin's log. Diag.cpp opens it at InitGL (diag::init), so this must
+// run before the first gu_init_gl: a directory in the page's in-memory file
+// system, named through the override Diag.cpp reads.
 //---------------------------------------------------------------------------
 EMSCRIPTEN_KEEPALIVE void gu_prepare_log()
 {

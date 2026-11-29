@@ -787,6 +787,13 @@ void main()
 
 	if( IsEffect != 0 && MixAmount < 1.0 )
 		result = mix( clipPremultiplied( pix ), result, MixAmount );
+	//Everything above is premultiplied, which is what Resolume reads from an
+	//effect. It reads a SOURCE's output as straight alpha, so the leader's
+	//part-covered pixels -- the film's edges over a clear surround, the rims
+	//of clear holes, a moving strip's blur, After Clear's frame edges -- were
+	//multiplied by their alpha a second time and came out dark.
+	if( IsEffect == 0 )
+		result.rgb = result.a > 0.0 ? result.rgb / result.a : vec3( 0.0 );
 	fragColor = result;
 }
 )";

@@ -1,0 +1,504 @@
+{
+  "SW Gauge": {
+    "uid": "GU01",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "kept"
+      },
+      {
+        "name": "Format",
+        "type": "choice",
+        "options": [
+          "35 mm Academy",
+          "35 mm Scope",
+          "35 mm Full",
+          "35 mm Still",
+          "16 mm",
+          "16 mm Sound",
+          "Super 16",
+          "Super 8"
+        ],
+        "default": "35 mm Academy",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Stock",
+        "type": "choice",
+        "options": [
+          "Colour Print",
+          "B&W Print",
+          "Clear Base"
+        ],
+        "default": "Colour Print",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Squeeze",
+        "type": "choice",
+        "options": [
+          "Format",
+          "None",
+          "1.33x",
+          "1.5x",
+          "2x"
+        ],
+        "default": "Format",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Fit",
+        "type": "choice",
+        "options": [
+          "Crop",
+          "Letterbox",
+          "Stretch"
+        ],
+        "default": "Crop",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Edge Print",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Soundtracks",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Track Level",
+        "type": "kept"
+      },
+      {
+        "name": "Audio",
+        "type": "kept"
+      },
+      {
+        "name": "Mode",
+        "type": "choice",
+        "options": [
+          "Cell",
+          "Strip"
+        ],
+        "default": "Cell",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Framing",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.699999988079071
+      },
+      {
+        "name": "Rack",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Drift",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5981040000915527
+      },
+      {
+        "name": "Angle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Position",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Travel",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7183951139450073
+      },
+      {
+        "name": "Shutter",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Rate",
+        "type": "choice",
+        "options": [
+          "24 fps",
+          "25 fps",
+          "18 fps",
+          "16 fps",
+          "Beat"
+        ],
+        "default": "24 fps",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Frames",
+        "type": "choice",
+        "options": [
+          "Held",
+          "Live"
+        ],
+        "default": "Held",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Start On",
+        "type": "kept"
+      },
+      {
+        "name": "Pop Frame",
+        "type": "choice",
+        "options": [
+          "Number",
+          "Flash"
+        ],
+        "default": "Number",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Auto Flash",
+        "type": "kept"
+      },
+      {
+        "name": "Holes",
+        "type": "choice",
+        "options": [
+          "Light",
+          "Clear",
+          "Black"
+        ],
+        "default": "Light",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Surround",
+        "type": "choice",
+        "options": [
+          "Clear",
+          "Black",
+          "Light",
+          "Clip"
+        ],
+        "default": "Clear",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mix",
+        "type": "kept"
+      }
+    ]
+  },
+  "SW Gauge Leader": {
+    "uid": "GU02",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Format",
+        "type": "choice",
+        "options": [
+          "35 mm Academy",
+          "35 mm Scope",
+          "35 mm Full",
+          "35 mm Still",
+          "16 mm",
+          "16 mm Sound",
+          "Super 16",
+          "Super 8"
+        ],
+        "default": "35 mm Academy",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Stock",
+        "type": "choice",
+        "options": [
+          "Colour Print",
+          "B&W Print",
+          "Clear Base"
+        ],
+        "default": "Colour Print",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Squeeze",
+        "type": "choice",
+        "options": [
+          "Format",
+          "None",
+          "1.33x",
+          "1.5x",
+          "2x"
+        ],
+        "default": "Format",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Edge Print",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Soundtracks",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Mode",
+        "type": "choice",
+        "options": [
+          "Cell",
+          "Strip"
+        ],
+        "default": "Cell",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Framing",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.699999988079071
+      },
+      {
+        "name": "Rack",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Drift",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5981040000915527
+      },
+      {
+        "name": "Angle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Position",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Travel",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7183951139450073
+      },
+      {
+        "name": "Shutter",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Rate",
+        "type": "choice",
+        "options": [
+          "24 fps",
+          "25 fps",
+          "18 fps",
+          "16 fps",
+          "Beat"
+        ],
+        "default": "24 fps",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Loop",
+        "type": "kept"
+      },
+      {
+        "name": "Start On",
+        "type": "kept"
+      },
+      {
+        "name": "Pop Frame",
+        "type": "choice",
+        "options": [
+          "Number",
+          "Flash"
+        ],
+        "default": "Number",
+        "values": [
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Auto Flash",
+        "type": "kept"
+      },
+      {
+        "name": "After",
+        "type": "kept"
+      },
+      {
+        "name": "Holes",
+        "type": "choice",
+        "options": [
+          "Light",
+          "Clear",
+          "Black"
+        ],
+        "default": "Light",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Surround",
+        "type": "choice",
+        "options": [
+          "Clear",
+          "Black",
+          "Light"
+        ],
+        "default": "Clear",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  }
+}

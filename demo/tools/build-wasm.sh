@@ -97,6 +97,8 @@ for name in $SDK_SOURCES; do
 done
 compile demo/wasm/glue.cpp -O3 "${SDK_PLATFORM[@]}"
 compile demo/wasm/gl_shim.cpp -O3
+# The preset installer writes into Resolume's folders; the page has none.
+compile demo/wasm/arena_presets_stub.cpp -O3
 
 LINK=(
 	-O3
@@ -120,7 +122,7 @@ LINK=(
 	for name in $PLUGIN_SOURCES; do shasum -a 256 "source/$name.cpp"; done
 	for header in source/*.h; do shasum -a 256 "$header"; done
 	for name in $SDK_SOURCES; do shasum -a 256 "$SDK/$name.cpp"; done
-	shasum -a 256 demo/wasm/glue.cpp demo/wasm/gl_shim.cpp demo/tools/build-wasm.sh
+	shasum -a 256 demo/wasm/glue.cpp demo/wasm/gl_shim.cpp demo/wasm/arena_presets_stub.cpp demo/tools/build-wasm.sh
 	shasum -a 256 demo/gauge-core.js demo/gauge-core.wasm
 } > demo/wasm/inputs.sha256
 

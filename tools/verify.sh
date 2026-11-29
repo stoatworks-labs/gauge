@@ -26,9 +26,18 @@
 #                   --leader    the countdown frame by frame, on time and on the bar
 #                   --flash     a sync flash is one film frame
 #                   --track     the optical track is the sound at the film's speed
-#                   --alpha     film opaque, only what is not film clear
+#                   --alpha     film opaque, only what is not film clear; the
+#                               effect's alpha premultiplied, the source's straight
 #                   --resize    a moving strip keeps its frames across a resize
+#                   --clock     Resolume's milliseconds: no leap where the vote
+#                               hands over from the wall, repeats step nothing
+#                   --glstate   the host's GL state back as it was, after InitGL,
+#                               every draw and DeInitGL, both plugins
+#                   --construct the first constructor takes microseconds and
+#                               touches no disk; the log folder comes at InitGL
 #                   --negative  every one of those FAILS on a perturbed model
+#   repeats       each instant drawn three times, as Resolume draws it, is the
+#                 same picture to the byte as drawn once, on Resolume's clock.
 #   browser demo  the page's GLSL is the plugin's, its WebAssembly is built
 #                 from the current sources, and it draws what gutest draws.
 #   pipe          the fleet's frame format, and its refusals.
@@ -142,7 +151,7 @@ fi
 
 for size in 320x180 1280x720; do
 	step "physics at $size"
-	for check in perfs aperture squeeze held leader flash track alpha resize negative; do
+	for check in perfs aperture squeeze held leader flash track alpha resize clock glstate construct negative; do
 		if out=$("$GUTEST" --$check --size $size 2>&1); then
 			pass "gutest --$check: $( printf '%s\n' "$out" | grep -v '^$' | tail -1 )"
 		else
@@ -198,6 +207,34 @@ else
 	fail "the source piped $got bytes, not $(( frame * 3 ))"
 fi
 rm -f "$raw" "$cues"
+
+#---------------------------------------------------------------------------
+# Resolume draws each instant two or more times (the preview, the output, the
+# thumbnails) with SetTime repeating the same time. On Resolume's clock
+# (--millis: milliseconds, the unit left to the plugin's vote, a wall clock
+# that moves between the draws) every frame drawn three times must be the
+# same picture, to the byte, as drawn once: a moving strip, a drifting cell
+# with the shutter open, the leader looping and on a strip.
+#---------------------------------------------------------------------------
+step "repeats"
+dir="$( mktemp -d )"
+for case in "effect|--set Mode=Strip --set Travel=0.8 --set Shutter=0.5" \
+            "effect|--set Mode=Cell --set Drift=0.85 --set Shutter=1" \
+            "source|--set Mode=Strip --set Travel=0.8 --set Shutter=0.5" \
+            "source|--set Mode=Cell"; do
+	plugin="${case%%|*}"; args="${case#*|}"
+	# shellcheck disable=SC2086
+	"$GUTEST" --plugin "$plugin" --millis --repeat 1 --size 320x180 --frames 40 $args --out "$dir/once.png" >/dev/null 2>&1
+	# shellcheck disable=SC2086
+	"$GUTEST" --plugin "$plugin" --millis --repeat 3 --size 320x180 --frames 40 $args --out "$dir/thrice.png" >/dev/null 2>&1
+	if [ -s "$dir/once.png" ] && cmp -s "$dir/once.png" "$dir/thrice.png"; then
+		pass "the $plugin, $args: each frame drawn 3 times is the picture drawn once"
+	else
+		fail "the $plugin, $args: each frame drawn 3 times is NOT the picture drawn once"
+	fi
+	rm -f "$dir/once.png" "$dir/thrice.png"
+done
+rm -rf "$dir"
 
 step "sweep"
 if out=$(python3 tools/sweep.py --binary "$GUTEST" 2>/dev/null); then
@@ -260,6 +297,22 @@ check_bundle() {
 if [ "$(uname)" = "Darwin" ]; then
 	check_bundle "Gauge.bundle" "Gauge" "com.stoatworks.ffgl.gauge" "SW Gauge" "GU01" "effect"
 	check_bundle "Gauge Leader.bundle" "Gauge Leader" "com.stoatworks.ffgl.gauge.leader" "SW Gauge Leader" "GU02" "source"
+fi
+
+# ---------------------------------------------------------------------------
+# Arena presets: the XML compiled into the plugin (presets/arena/**.xml) must be
+# what presets/arena.json says, built by the fleet kit in
+# stoatworks-backend/resolume-presets. The kit lives outside this repo, so a
+# machine without the backend checkout skips the check.
+# ---------------------------------------------------------------------------
+step "Arena presets"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ ! -f "$KIT" ]]; then
+	printf '   skipped: no kit at %s -- presets/arena/**.xml is UNCHECKED\n' "$KIT"
+elif python3 "$KIT" build . --check >/dev/null 2>&1; then
+	pass "presets/arena/**.xml agrees with presets/arena.json"
+else
+	fail "presets/arena/**.xml is stale: run $KIT build ."
 fi
 
 printf '\n'

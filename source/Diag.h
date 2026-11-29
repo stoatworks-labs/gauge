@@ -33,7 +33,10 @@
 namespace gauge::diag
 {
 
-/// Open the log file and record the plugin build, once per process.
+/// Open the log file and record the plugin build, once per process. Called
+/// from InitGL, never from a constructor: a constructor has to take
+/// microseconds (Arena constructs one instance while it deinitialises
+/// another) and must not touch the disk. `gutest --construct`.
 void init();
 
 void info( const std::string& message );

@@ -157,6 +157,16 @@ public:
 	//--- test hooks: the harness drives the clock and the transport, and the
 	//--- negative controls perturb the plugin's model, never the harness's.
 	void SetClockScaleForTest( double scale );
+	/// Stand in for the steady wall clock: `seconds` from now on, or the real
+	/// one again when negative. The harness renders as fast as the GPU allows,
+	/// so the unit vote, the hand-over to the host's clock and a repeat's wall
+	/// time between two draws can only be checked against a wall it chooses.
+	void SetWallForTest( double seconds );
+	/// The host clock's unit as voted (0 undecided, 1 seconds, 0.001 ms).
+	double ClockScaleForTest() const
+	{
+		return clockScale;
+	}
 	void SetTransportForTest( double bpm, double barPhase );
 	void SetPerturbForTest( int bits );
 	/// Feed the FFT input's 64 bins directly, as the host would.
@@ -192,7 +202,9 @@ private:
 		return values[ kind ];
 	}
 	int option( Kind kind, int count ) const;
-	double nowSeconds();
+	/// This draw's step of the clock in seconds, 0 on a repeat (`repeat`
+	/// says which). See Gauge.cpp.
+	double stepSeconds( bool& repeat );
 
 	bool compileShaders();
 	/// The frame a leader or a flash lands on, `overshoot` seconds after the
@@ -222,15 +234,20 @@ private:
 	int spectrumRows       = 0;
 	std::vector< float > spectrum;///< CPU copy, row-major
 
-	//--- the clock (readout's unit voting) -------------------------------------
+	//--- the clock (readout's unit voting, the fleet's repeat guard) ----------
 	bool hostTimeSeen   = false;
 	double clockScale   = 0.0;
-	double wallStart    = -1.0;
-	double lastWallTime = -1.0;
-	double lastRawTime  = -1.0;
+	double lastWallTime = -1.0;///< the vote's last wall reading
+	double lastRawTime  = -1.0;///< the vote's (and the repeat guard's) last host reading
 	int secondsVotes    = 0;
 	int millisVotes     = 0;
-	double lastNow      = -1.0;
+	bool counted        = false;///< a draw has been counted
+	bool lastOnHost     = false;///< it was on the host's clock
+	double lastStepWall = 0.0;  ///< its wall reading
+	double lastStepHost = 0.0;  ///< its host reading, in seconds
+	int repeatRun       = 0;
+	double wallOverride = -1.0;
+	double exposureSeconds = 0.0;///< the last counted draw's step: the shutter's host frame
 	bool started        = false;
 
 	Transport transport;

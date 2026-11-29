@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Gauge
-    VERSION 0.1.0
+    VERSION 0.1.1
     LANGUAGES CXX
 )
 
@@ -70,6 +70,7 @@ add_library(gauge_core OBJECT
     source/StoatworksAboutParams.h
     source/Diag.h
     source/Diag.cpp
+    source/GLState.h
     source/Strip.h
     source/Strip.cpp
     source/Camera.h
@@ -87,12 +88,21 @@ add_library(gauge_core OBJECT
     source/Shaders.cpp
     source/Gauge.h
     source/Gauge.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(gauge_core PUBLIC source)
 target_link_libraries(gauge_core PUBLIC ffgl::sdk)
 target_compile_definitions(gauge_core PUBLIC GAUGE_VERSION="${PROJECT_VERSION}")
 set_target_properties(gauge_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folder on first load under a ledger keyed by
+# GU01. See source/ArenaPresets.h.
+# Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(gauge_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" GU01)
 
 find_package(Threads REQUIRED)
 target_link_libraries(gauge_core PUBLIC Threads::Threads)

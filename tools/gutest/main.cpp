@@ -19,6 +19,9 @@
 		gutest --track                  the optical track's spatial frequency
 		gutest --alpha                  clear holes and surround, opaque film
 		gutest --resize                 held frames survive a resize
+		gutest --clock                  Resolume's clock: the hand-over and repeats
+		gutest --glstate                the host's GL state comes back as it was
+		gutest --construct              the first constructor is quick, no disk
 		gutest --negative               every check above can FAIL
 		gutest --bench                  the render cost
 		gutest --dump-shaders DIR       the exact GLSL the plugin compiles
@@ -46,12 +49,14 @@
 #include <csignal>
 #include <cstdio>
 #include <cstring>
+#include <dirent.h>
 #include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <utility>
 #include <vector>
@@ -439,6 +444,17 @@ struct Session
 	double bpm       = 120.0;
 	bool transport   = true;///< hand the plugin a bar phase every frame, as a host would
 	bool floatOutput = true;
+	/// Draws of each instant at the same host time, as Resolume draws the
+	/// preview, the output and the thumbnails.
+	int repeats = 1;
+	/// Resolume's clock: SetTime in milliseconds from about where Resolume's
+	/// has been measured (~499 million), the unit left to the plugin's vote,
+	/// and a wall clock of the harness's own with an unrelated origin that
+	/// moves kRepeatWall between two draws of one instant.
+	bool millis = false;
+	static constexpr double kMillisOrigin = 499.0e6;
+	static constexpr double kWallOrigin   = 7.25;
+	static constexpr double kRepeatWall   = 0.0003;
 
 	GLuint sourceTexture = 0;
 	GLuint outputTexture = 0;
@@ -515,23 +531,36 @@ struct Session
 
 	bool renderAt( int frame )
 	{
-		//A synthetic clock, declared: left to the wall clock a hundred frames
-		//take a few milliseconds and the film never moves.
-		plugin->SetClockScaleForTest( 1.0 );
-		plugin->SetTime( timeAt( frame ) );
-		if( transport )
+		for( int r = 0; r < std::max( repeats, 1 ); ++r )
 		{
-			const double bars = timeAt( frame ) * bpm / 60.0 / 4.0;
-			plugin->SetTransportForTest( bpm, bars - std::floor( bars ) );
+			if( millis )
+			{
+				plugin->SetWallForTest( kWallOrigin + timeAt( frame ) + r * kRepeatWall );
+				plugin->SetTime( kMillisOrigin + timeAt( frame ) * 1000.0 );
+			}
+			else
+			{
+				//A synthetic clock, declared: left to the wall clock a hundred
+				//frames take a few milliseconds and the film never moves.
+				plugin->SetClockScaleForTest( 1.0 );
+				plugin->SetTime( timeAt( frame ) );
+			}
+			if( transport )
+			{
+				const double bars = timeAt( frame ) * bpm / 60.0 / 4.0;
+				plugin->SetTransportForTest( bpm, bars - std::floor( bars ) );
+			}
+			glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
+			glViewport( 0, 0, width, height );
+			glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
+			glClear( GL_COLOR_BUFFER_BIT );
+			if( plugin->ProcessOpenGL( &process ) != FF_SUCCESS )
+			{
+				std::fprintf( stderr, "ProcessOpenGL failed on frame %d\n", frame );
+				return false;
+			}
 		}
-		glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
-		glViewport( 0, 0, width, height );
-		glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
-		glClear( GL_COLOR_BUFFER_BIT );
-		const bool ok = plugin->ProcessOpenGL( &process ) == FF_SUCCESS;
-		if( !ok )
-			std::fprintf( stderr, "ProcessOpenGL failed on frame %d\n", frame );
-		return ok;
+		return true;
 	}
 
 	void upload( const Image& pixels )
@@ -715,8 +744,12 @@ void usage()
 		"  --set \"Name=V\"      set a parameter by its display name (an option by its element). Repeatable.\n"
 		"  --press \"Name@F\"    press an event parameter at frame F. Repeatable.\n"
 		"  --tone K=M          feed FFT bin K with magnitude M (repeatable)\n"
+		"  --repeat N          draw every frame N times at the same host time, as Resolume does (default 1)\n"
+		"  --millis            SetTime in milliseconds from ~499 million, the unit left to the plugin's vote,\n"
+		"                      on a simulated wall clock (Resolume's clock; default: seconds, declared)\n"
 		"  --list              print every parameter, its kind, default and range, then exit\n"
 		"  --perfs --aperture --squeeze --held --leader --flash --track --alpha --resize\n"
+		"  --clock --glstate --construct (on its own: the first constructor in the process)\n"
 		"                      the checks; --negative runs every one against a perturbed model\n"
 		"  --perturb BITS      run the checks against a perturbed model (Gauge.h), verbosely\n"
 		"  --software          use Apple's software renderer\n"
@@ -746,6 +779,8 @@ int main( int argc, char** argv )
 	bool wantBench  = false;
 	bool wantPipe   = false;
 	bool software   = false;
+	bool millis     = false;
+	int repeats     = 1;
 	std::vector< std::string > settings;
 	std::vector< std::pair< std::string, int > > presses;
 	std::vector< float > tone( GaugePlugin::kAudioBins, 0.0f );
@@ -827,6 +862,10 @@ int main( int argc, char** argv )
 			wantPipe = true;
 		else if( a == "--software" )
 			software = true;
+		else if( a == "--millis" )
+			millis = true;
+		else if( a == "--repeat" && next )
+			repeats = std::atoi( argv[ ++i ] );
 		else if( isCheck( a ) )
 			checks.push_back( a );
 		else
@@ -836,9 +875,9 @@ int main( int argc, char** argv )
 			return 2;
 		}
 	}
-	if( width <= 0 || height <= 0 || frames <= 0 || fps <= 0.0 || bpm <= 0.0 )
+	if( width <= 0 || height <= 0 || frames <= 0 || fps <= 0.0 || bpm <= 0.0 || repeats <= 0 )
 	{
-		std::fprintf( stderr, "width, height, frames, fps and bpm must all be positive\n" );
+		std::fprintf( stderr, "width, height, frames, fps, bpm and repeat must all be positive\n" );
 		return 2;
 	}
 	if( pluginName != "effect" && pluginName != "source" )
@@ -897,6 +936,8 @@ int main( int argc, char** argv )
 	session.fps         = fps;
 	session.bpm         = bpm;
 	session.floatOutput = false;
+	session.repeats     = repeats;
+	session.millis      = millis;
 	for( const std::string& s : settings )
 	{
 		std::string error;

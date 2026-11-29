@@ -1,0 +1,276 @@
+{
+  "SW Gauge": {
+    "kind": "effect",
+    "uid": "GU01",
+    "keep": [
+      "Track Level",
+      "Audio",
+      "Mix",
+      "Start On",
+      "Auto Flash",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Scope Print",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "35 mm Scope",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.85,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Contact Strip",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "35 mm Academy",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Strip",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Clear",
+          "Surround": "Clip",
+          "Size": 0.5981,
+          "Angle": 0.4583,
+          "Position": 0.5,
+          "Travel": 0.7184
+        }
+      },
+      {
+        "name": "Home Movie",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "Super 8",
+          "Stock": "Colour Print",
+          "Edge Print": false,
+          "Soundtracks": false,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "18 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 1.0,
+          "Drift": 0.6984
+        }
+      },
+      {
+        "name": "Light Box",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "35 mm Still",
+          "Stock": "Clear Base",
+          "Edge Print": true,
+          "Soundtracks": false,
+          "Mode": "Strip",
+          "Shutter": 0.25,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Light",
+          "Size": 0.7686,
+          "Angle": 0.5,
+          "Position": 0.5,
+          "Travel": 0.6376
+        }
+      },
+      {
+        "name": "Newsreel",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "16 mm Sound",
+          "Stock": "B&W Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.7,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Running Reel",
+        "params": {
+          "Squeeze": "Format",
+          "Fit": "Crop",
+          "Rack": 0.5,
+          "Frames": "Held",
+          "Pop Frame": "Number",
+          "Format": "Super 16",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": false,
+          "Mode": "Strip",
+          "Shutter": 1.0,
+          "Rate": "24 fps",
+          "Holes": "Clear",
+          "Surround": "Clear",
+          "Size": 0.6496,
+          "Angle": 0.75,
+          "Position": 0.5,
+          "Travel": 0.815
+        }
+      }
+    ]
+  },
+  "SW Gauge Leader": {
+    "kind": "source",
+    "uid": "GU02",
+    "keep": [
+      "Start On",
+      "Auto Flash",
+      "Loop",
+      "After"
+    ],
+    "presets": [
+      {
+        "name": "Academy Leader",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "35 mm Academy",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.7,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Scope Leader",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "35 mm Scope",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.85,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Full-Screen Count",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "35 mm Full",
+          "Stock": "B&W Print",
+          "Edge Print": false,
+          "Soundtracks": false,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.0,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Beat Leader",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "35 mm Academy",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": true,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "Beat",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 0.7,
+          "Drift": 0.5
+        }
+      },
+      {
+        "name": "Leader Strip",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "16 mm",
+          "Stock": "Colour Print",
+          "Edge Print": true,
+          "Soundtracks": false,
+          "Mode": "Strip",
+          "Shutter": 0.5,
+          "Rate": "24 fps",
+          "Holes": "Clear",
+          "Surround": "Clear",
+          "Size": 0.6496,
+          "Angle": 0.5,
+          "Position": 0.5,
+          "Travel": 0.75
+        }
+      },
+      {
+        "name": "Super 8 Leader",
+        "params": {
+          "Squeeze": "Format",
+          "Rack": 0.5,
+          "Pop Frame": "Number",
+          "Format": "Super 8",
+          "Stock": "Colour Print",
+          "Edge Print": false,
+          "Soundtracks": false,
+          "Mode": "Cell",
+          "Shutter": 0.5,
+          "Rate": "18 fps",
+          "Holes": "Light",
+          "Surround": "Black",
+          "Framing": 1.0,
+          "Drift": 0.6984
+        }
+      }
+    ]
+  }
+}

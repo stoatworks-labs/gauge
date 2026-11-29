@@ -5,12 +5,13 @@
 #include "geometry.inc"
 #include "time.inc"
 #include "signal.inc"
+#include "host.inc"
 
 const std::vector< std::string >& checkNames()
 {
 	static const std::vector< std::string > names = { "--perfs", "--aperture", "--squeeze", "--held",
 		                                                   "--leader", "--flash", "--resize", "--track",
-		                                                   "--alpha", "--negative" };
+		                                                   "--alpha", "--clock", "--glstate", "--construct", "--negative" };
 	return names;
 }
 
@@ -71,6 +72,12 @@ int runCheck( const std::string& check, int width, int height, int perturb )
 		return runTrack( width, height, perturb );
 	if( check == "--alpha" )
 		return runAlpha( width, height, perturb );
+	if( check == "--clock" )
+		return runClock( width, height, perturb );
+	if( check == "--glstate" )
+		return runGLState( width, height, perturb );
+	if( check == "--construct" )
+		return runConstruct( width, height, perturb );
 	if( check == "--negative" )
 		return runNegative( width, height );
 	return 1;

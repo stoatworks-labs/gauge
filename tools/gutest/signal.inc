@@ -245,6 +245,60 @@ int runAlpha( int width, int height, int perturb = 0, bool quiet = false )
 		failures += ok ? 0 : 1;
 	}
 
+	//The alpha's meaning. Resolume reads an effect's output as premultiplied
+	//and a source's as STRAIGHT. A moving strip of Clear Base with the shutter
+	//open has part-covered pixels everywhere a hole blurs and along both
+	//edges; drawn with clear holes on a clear surround it must composite over
+	//black and over white into exactly what the same strip draws with Black
+	//(and Light) holes and surround: c + ( 1 - a ) b for the effect, c a +
+	//( 1 - a ) b for the source. Premultiplied out of the source, every such
+	//pixel was darkened by its own alpha a second time.
+	for( bool effect : { true, false } )
+	{
+		char travel[ 32 ];
+		std::snprintf( travel, sizeof( travel ), "%.9g", controls::TravelParam( 12.0 ) );
+		Settings base = { { "Mode", "Strip" },    { "Size", "0.6" },      { "Travel", travel },     { "Shutter", "1" },
+			              { "Stock", "Clear Base" }, { "Soundtracks", "0" }, { "Edge Print", "0" } };
+		if( effect )
+			base.push_back( { "Frames", "Live" } );
+		Run r[ 3 ];
+		const char* const kinds[ 3 ] = { "Clear", "Black", "Light" };
+		for( int k = 0; k < 3; ++k )
+		{
+			Settings st = base;
+			st.push_back( { "Holes", kinds[ k ] } );
+			st.push_back( { "Surround", kinds[ k ] } );
+			if( !render( effect, width, height, st, perturb, 6,
+			             [ & ]( int ) { return effect ? buildFlat( width, height, 0.5f ) : Image(); }, r[ k ] ) )
+				return failures + 1;
+		}
+		int partial = 0;
+		double worst = 0.0;
+		for( size_t i = 0; i < r[ 0 ].image.size(); i += 4 )
+		{
+			const double a = r[ 0 ].image[ i + 3 ];
+			if( a <= 1e-4 || a >= 1.0 - 1e-4 )
+				continue;
+			++partial;
+			for( int k = 1; k < 3; ++k )
+			{
+				const double b = k == 1 ? 0.0 : 1.0;
+				for( int c = 0; c < 3; ++c )
+				{
+					const double v    = r[ 0 ].image[ i + c ];
+					const double over = ( effect ? v : v * a ) + ( 1.0 - a ) * b;
+					worst             = std::max( worst, std::fabs( over - r[ k ].image[ i + c ] ) );
+				}
+			}
+		}
+		const bool ok = partial >= 20 && worst <= 1e-4;
+		if( !quiet )
+			std::printf( "alpha, the %s's alpha is %s: %d part-covered pixels of a moving strip, composited over black and over white, "
+			             "within %.3g of the Black and Light renders (bound 1e-4)  %s\n",
+			             effect ? "effect" : "source", effect ? "premultiplied" : "straight", partial, worst, verdict( ok ) );
+		failures += ok ? 0 : 1;
+	}
+
 	if( !quiet )
 		std::printf( "%s\n", failures == 0 ? "alpha: film is opaque, and only what is not film is clear" : "alpha: FAILURES" );
 	return failures;

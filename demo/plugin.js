@@ -93,7 +93,7 @@
  */
 
 import { mountDemo } from './vendor/demo.js';
-import { port, GLError } from './vendor/gl.js';
+import { port, GLError, PassBuffer, Program, bindTexture } from './vendor/gl.js';
 import * as S from './shaders.js';
 import createGauge from './gauge-core.js';
 
@@ -162,8 +162,8 @@ try {
 
 const text = (pointer) => core.UTF8ToString(pointer);
 
-// Diag.cpp opens its log in the plugin's constructor, so its directory must
-// exist in the page's memory before the first instance is made.
+// Diag.cpp opens its log at InitGL, so its directory must exist in the
+// page's memory before the first instance is initialised.
 core._gu_prepare_log();
 
 //===========================================================================
@@ -477,11 +477,55 @@ function hostValue(p, v, variant) {
 
 const CONTENT = ['the clip, live', 'a held picture', 'leader', 'a sync flash', 'black film', 'clear'];
 
-function createRenderer(gl) {
+// The page's own pass, not the plugin's: the source's STRAIGHT output onto
+// the premultiplied canvas, colour times alpha, as Resolume reads a source.
+const PREMULTIPLY_VERTEX = `#version 410 core
+layout( location = 0 ) in vec4 vPosition;
+void main()
+{
+	gl_Position = vPosition;
+}
+`;
+const PREMULTIPLY_FRAGMENT = `#version 410 core
+uniform sampler2D Straight;
+out vec4 fragColor;
+void main()
+{
+	vec4 c    = texelFetch( Straight, ivec2( gl_FragCoord.xy ), 0 );
+	fragColor = vec4( c.rgb * c.a, c.a );
+}
+`;
+
+function createRenderer(gl, quad) {
   // emscripten's GL library, pointed at the kit's context. Nothing is turned
   // on behind the kit's back: no extensions are enabled on its behalf.
   const handle = core.GL.registerContext(gl, { majorVersion: 2, minorVersion: 0, enableExtensionsByDefault: false });
   core.GL.makeContextCurrent(handle);
+
+  // SW Gauge Leader writes STRAIGHT alpha, as Resolume reads a source's
+  // output, and this page's canvas is premultiplied: the source draws into a
+  // buffer of the page's, and the page multiplies its colour by its alpha on
+  // the way to the canvas, as Resolume does. SW Gauge's output is
+  // premultiplied, as Resolume reads an effect's, and goes to the canvas as it
+  // is. (Compiled with the kit's own Program, straight onto the page's
+  // context: the shim's check is for the plugin's shaders only.)
+  const straight = new PassBuffer(gl, { filter: 'nearest' });
+  const premultiply = new Program(gl, PREMULTIPLY_VERTEX, PREMULTIPLY_FRAGMENT, 'premultiply');
+  let straightFbo = null;
+  let straightName = 0;
+
+  /** The source's buffer, under a GL name the plugin can bind as its HostFBO. */
+  function straightTarget(width, height) {
+    straight.ensure(width, height);
+    if (straight.fbo !== straightFbo) {
+      if (straightName) core.GL.framebuffers[straightName] = null;
+      straightName = core.GL.getNewId(core.GL.framebuffers);
+      core.GL.framebuffers[straightName] = straight.fbo;
+      straight.fbo.name = straightName;
+      straightFbo = straight.fbo;
+    }
+    return straightName;
+  }
 
   let instance = 0;
   let instanceVariant = null;
@@ -536,9 +580,28 @@ function createRenderer(gl) {
       barPhase = transport.advance(time);
       const effect = variant === 'effect';
       const clip = effect ? glName(input.texture) : 0;
+      let target = 0;
+      if (!effect) {
+        target = straightTarget(width, height);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, straight.fbo);
+        gl.viewport(0, 0, width, height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
       if (!core._gu_process(instance, time, Math.fround(transport.bpm), Math.fround(barPhase), clip,
-        effect ? input.width : width, effect ? input.height : height, 0)) {
+        effect ? input.width : width, effect ? input.height : height, target)) {
         throw new GLError('The plugin’s ProcessOpenGL failed.');
+      }
+      if (!effect) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, width, height);
+        gl.disable(gl.BLEND);
+        premultiply.use();
+        bindTexture(gl, 0, straight.texture);
+        premultiply.setSampler('Straight', 0);
+        quad.draw();
+        bindTexture(gl, 0, null);
+        gl.useProgram(null);
       }
       // A press is held through exactly one frame: Resolume sends 1 on one
       // frame and 0 on the next.
@@ -646,13 +709,13 @@ const mounted = mountDemo({
     'There is no audio. SW Gauge declares Audio, an FFT buffer of 64 bins that Resolume fills every frame; it is shown on the panel where the plugin declares it, but nothing on this page writes it, so every bin is zero, the analogue track is a band of constant width and Track Level has nothing to scale. The leader’s pop on the 2 is not audio in: the composite draws it on the track, and it is there.',
     'The clock is the browser’s: SetTime is handed seconds summed from the display’s frames (a frame capped at 0.1 s), and the plugin’s own vote settles on seconds within four frames, running on its wall clock (here performance.now()) until it does. The gate pulls down at the film’s rate against those seconds, so a browser drawing fewer frames a second than Resolume would still runs the film at 24 fps — in bigger steps. Pause stops the host clock and the plugin sees no time pass. Step advances 1/60 s. Restart is a backward jump, which the plugin takes as no time passing: the film carries on where it was. Switching the Plugin dropdown is a new instance, as it would be in Resolume: the film starts again and every control goes back to its default.',
     'Roll Leader, Flash and the About buttons are FF_TYPE_EVENT: Roll Leader and Flash send the press and release it on the next frame, as Resolume sends an event (a press while paused takes effect on that frame). The About block (a text line and four buttons) is the plugin’s and is on the panel because Resolume shows it; a button sends the press to the plugin, whose handler asks the operating system to open the link (std::system), which a browser does not have — so the page opens the same address itself, read from the plugin’s own About table. SW Gauge Leader declares Surround with three elements to SW Gauge’s four (no Clip), and the page hides the fourth when it is chosen.',
-    'The clip is the kit’s generated one, premultiplied, or your own image or video, handed to the plugin unpadded (Width = HardwareWidth); a host may pad it. Each frame on the strip is exposed from the clip the page hands over on the frame it is exposed, and held as an 8-bit picture, as in Resolume. The output is the page’s 8-bit canvas, and where the holes or the surround are Clear the backdrop chosen under the picture shows through.',
+    'The clip is the kit’s generated one, premultiplied, or your own image or video, handed to the plugin unpadded (Width = HardwareWidth); a host may pad it. Each frame on the strip is exposed from the clip the page hands over on the frame it is exposed, and held as an 8-bit picture, as in Resolume. The output is the page’s 8-bit canvas, and where the holes or the surround are Clear the backdrop chosen under the picture shows through. SW Gauge’s output is premultiplied, as Resolume reads an effect’s; SW Gauge Leader writes straight alpha, as Resolume reads a source’s, and this page’s canvas is premultiplied, so the page multiplies the leader’s colour by its alpha on the way to it.',
     'Frames drawn here were compared with the plugin’s own harness, gutest, rendering the same input frames on the same clock at the same settings: see the repository’s demo/tools/crosscheck for the numbers and how to rerun it. WebAssembly has no fused multiply-add and WebGL2 is GLSL ES 3.00 on whatever GPU you have, so the film clock and the camera can differ from a Mac’s in the last bits and a pixel here is not evidence about a pixel there; the models and every constant are the same code.',
     'The plugin itself has never been loaded into Resolume on macOS; on Windows it has been gated in Resolume Arena 7.27.1 with software rendering and no sound device (its README’s Status says so). Its harness, gutest, drives the same class headlessly and measures each claim out of the picture — every format’s holes, pictures and frame lines against the published dimensions, the squeeze from a disc’s moments, a moving strip’s held frames, the countdown frame by frame, a flash one film frame long, the track at the film’s speed — with ten deliberately wrong models all caught, and that harness, not this page, is the reason to believe it.',
   ],
 
-  createRenderer: (gl) => {
-    renderer = createRenderer(gl);
+  createRenderer: (gl, quad) => {
+    renderer = createRenderer(gl, quad);
     return renderer;
   },
 });

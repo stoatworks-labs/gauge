@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Beat Leader" uniqueId="GU02" className="SW Gauge Leader">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <VideoSource storage="0" name="VideoSource" type="GeneratorVideoSource">
+    <RenderPass name="SW Gauge Leader" type="FFGLGenerator" uniqueTypeId="GU02" uniqueId="1329684444768" baseType="Generator">
+      <Params name="Params">
+        <ParamChoice name="Format" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Stock" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Squeeze" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <Param name="Edge Print" T="BOOL" default="1" value="1"/>
+        <Param name="Soundtracks" T="BOOL" default="1" value="1"/>
+        <ParamChoice name="Mode" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Framing" T="DOUBLE" default="0.699999988079071" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Rack" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Drift" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Size" T="DOUBLE" default="0.5981040000915527" value="0.5981040000915527">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Angle" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Position" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Travel" T="DOUBLE" default="0.7183951139450073" value="0.7183951139450073">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Shutter" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Rate" T="FLOAT" default="0" value="4" storeChoices="0"/>
+        <ParamChoice name="Pop Frame" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Holes" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Surround" T="FLOAT" default="0" value="1" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="GU02"/>
+    </RenderPass>
+  </VideoSource>
+</Preset>
