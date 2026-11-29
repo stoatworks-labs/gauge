@@ -19,7 +19,7 @@ for those.
 screen, and a strip of its own recent past running across it. Rendered by the offline harness
 rather than captured from Resolume.*
 
-> **Before you rely on this:** this is **v0.1.0**, the first release, and still early days. The
+> **Before you rely on this:** this is **v0.1.1**, and it's still early days. The
 > strip is measured rather than asserted, by the plugin's own harness (`tools/verify.sh`) on an
 > Apple silicon Mac (an M4 Max, macOS 26.4.1), driving the real plugin classes and reading each
 > claim back out of the picture. Every format's holes, pictures and frame lines come back at the
@@ -30,15 +30,16 @@ rather than captured from Resolume.*
 > optical track is the sound at the film's speed. Ten models broken on purpose each fail their
 > check, a one-character change to the shipped shader is caught, and every control but the Audio
 > input (50 across the two plugins) measurably changes the picture.
-> It's **never been loaded into Resolume on macOS**. The one host it's run in on a Mac is the
-> fleet's own test host, `oxbow`, which loads both plugins and renders 120 frames through each. So
-> on a Mac its panel in Resolume, Resolume's audio on the Audio input and Resolume's beat driving
-> Start On and Rate Beat are all untried.
-> On Windows, both plugins load, register and render in Resolume Arena 7.27.1, with every
-> control as declared, on a machine with software rendering and no GPU or sound device. Every
-> control that can act without sound changed the picture there, bar two of the leader's, Edge
-> Print and Shutter, which were too close to call against a countdown that never sits still.
-> Nothing has played sound into it there either.
+> On macOS, Resolume has only driven v0.1.1 through Arena's REST API: both plugins load in Arena
+> 7.29, and their twelve presets are listed, each recalls exactly, and each was drawn there as a
+> still, never watched moving. The fleet's own test host, `oxbow`, loads both plugins and
+> renders 120 frames through each. So on a Mac its panel in Resolume, Resolume's audio on the
+> Audio input and Resolume's beat driving Start On and Rate Beat are all untried.
+> On Windows, both plugins of v0.1.0 load, register and render in Resolume Arena 7.27.1, with
+> every control as declared, on a machine with software rendering and no GPU or sound device.
+> Every control that can act without sound changed the picture there, bar two of the leader's,
+> Edge Print and Shutter, which were too close to call against a countdown that never sits
+> still. Nothing has played sound into it there either. v0.1.1 on Windows: WINDOWS_PENDING.
 > The look has only been seen on a test card and Resolume's bundled demo clips, never on camera
 > footage or a film scan. Try it on a spare layer before you put it in a show.
 >
@@ -46,7 +47,8 @@ rather than captured from Resolume.*
 
 > **Photosensitivity.** Auto Flash on Beat flashes a whole film frame white once a beat: 2 Hz at
 > 120 BPM, and 3 Hz from 180 BPM up, where it enters the 3 to 30 Hz band that broadcast flash
-> guidelines restrict. On a bright LED wall in front of an audience, use it with care.
+> guidelines restrict. On a bright LED wall in front of an audience, use it with care. None of
+> the presets in Resolume's menu switches it on.
 
 ---
 
@@ -366,6 +368,83 @@ cut out. Roll Leader plays it again.
 The source carries no programme sound, so its analogue track is silent except for the pop on
 the 2.
 
+From v0.1.1 the source hands Resolume straight alpha, which is what Resolume expects from a
+source (it reads an effect's output as premultiplied, and SW Gauge's still is). Before, every
+part-transparent pixel of the leader came out too dark: the soft edges of clear holes, the
+film's edges against a Clear surround, a blurred moving strip and the frame edges of After
+Clear all had a dark fringe over the layers below.
+
+---
+
+## Presets in Resolume's preset menu
+
+From v0.1.1, Resolume's own preset menu, the dropdown at the top of the panel, has six presets
+for SW Gauge and six for SW Gauge Leader. Gauge has no Preset control of its own, so all twelve
+are Arena-only. Each sets **Format**, **Stock**, **Squeeze**, **Fit**, **Edge Print** and
+**Soundtracks**, every View control, **Rate** and **Frames**, **Pop Frame**, **Holes** and
+**Surround** (the Leader has no Fit or Frames).
+
+SW Gauge's, under Video Effects:
+
+- **Scope Print**: 35 mm Scope on Colour Print, in Cell with Framing at 0.85, a little wider
+  than the default, 24 fps, Light holes on a Black surround. The 2× squeeze and all four
+  soundtracks; route music to Audio and the analogue track moves.
+- **Contact Strip**: 35 mm Academy on Colour Print, a Strip 30% of the output high, turned 15°
+  anticlockwise, running at two frames a second, 24 fps, Clear holes over the Clip surround.
+  The clip full screen with a strip of its own recent past across it.
+- **Home Movie**: Super 8 on Colour Print, with no edge print or soundtrack, in Cell at the
+  film's whole width (Framing 1), the frame line rolling through at a quarter of a frame a
+  second (Drift 0.70), 18 fps, Light holes on Black.
+- **Light Box**: the 35 mm still roll on Clear Base, a Strip half the output high, level,
+  creeping at half a frame a second with a 90° shutter, 24 fps, Light holes on a Light
+  surround. A roll of stills laid on a light box.
+- **Newsreel**: 16 mm Sound on B&W Print, in Cell at the default framing, 24 fps, Light holes on
+  Black, with its optical track down the far edge.
+- **Running Reel**: Super 16 on Colour Print, a Strip 35% of the output high stood upright
+  (Angle +90°), running at six frames a second with the shutter wide open (360°), 24 fps, Clear
+  holes on a Clear surround. Running film over the layers below.
+
+SW Gauge Leader's, under Sources:
+
+- **Academy Leader**: the source's defaults, 35 mm Academy on Colour Print in Cell at 24 fps
+  with Light holes, but on a Black surround rather than Clear.
+- **Scope Leader**: 35 mm Scope on Colour Print, in Cell at Framing 0.85, 24 fps, Light holes
+  on Black. The countdown squeezed 2×, as it would be on a Scope print.
+- **Full-Screen Count**: 35 mm Full on B&W Print, no edge print or soundtrack, in Cell with the
+  picture filling the output (Framing 0), 24 fps, Light holes on Black. The countdown on its
+  own, in black and white.
+- **Beat Leader**: Academy Leader with Rate on Beat, Light holes on Black. A count is a beat of
+  Resolume's tempo, and with Loop on PICTURE START lands on every other bar.
+- **Leader Strip**: 16 mm on Colour Print, a Strip 35% of the output high, level, running at
+  three frames a second, 24 fps, Clear holes on a Clear surround. The countdown goes past as a
+  row of numbered frames over the layers below.
+- **Super 8 Leader**: Super 8 on Colour Print, no edge print or soundtrack, in Cell at the film's
+  whole width with the frame line rolling at a quarter of a frame a second, 18 fps, Light holes
+  on Black. Home Movie's look; at 18 fps the countdown takes about 10.7 seconds.
+
+`presets/arena.json`, in the source, has the exact names and values; the sections above say what
+each value does.
+
+They leave the cue and show logic alone: **Start On**, **Auto Flash**, and on the Leader
+**Loop** and **After**. On the effect they also leave **Track Level**, the **Audio** routing,
+**Mix** and Arena's own Opacity. **Pop Frame** stays on Number in every preset, and no preset
+switches Auto Flash on: Auto Flash strobes a whole frame white on every beat or bar, which is a
+photosensitivity risk (see the note at the top), so that's yours to choose and no preset touches
+it. Roll Leader and Flash are buttons, and a preset never presses them.
+
+Changing Format forgets every held frame (see the Film group), so picking a preset with a
+different Format from the one you're on starts the held frames again, and a strip fills up with
+new pictures as it runs.
+
+There's nothing to install. The first time Arena or Avenue loads Gauge, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW Gauge/` and
+`Documents/Resolume Arena/Presets/Sources/SW Gauge Leader/` (Avenue's own folders in Avenue)
+before Resolume reads those folders, so they're there on the first launch. Loaded anywhere but
+Resolume, it writes nothing. Gauge only replaces a preset it wrote and you haven't changed: edit
+one and yours stays, delete one and it stays gone. Delete the `SW Gauge` or `SW Gauge Leader`
+folder to get its presets back, or set the environment variable `STOATWORKS_ARENA_PRESETS=off`
+to stop it writing anything.
+
 ---
 
 ## Time comes from the host
@@ -373,7 +452,18 @@ the 2.
 The film runs on the host's clock. Each frame it moves on by the host's time since the last, so a
 paused composition stops the film, a jump forward moves it on by a quarter of a second at most,
 and a step backwards passes no time. For the first few frames after it loads, the plugin runs on
-its own steady clock while it works out whether the host counts time in seconds or milliseconds.
+its own steady clock, the computer's, while it works out whether the host counts time in seconds
+or milliseconds, then it switches to the host's. From v0.1.1 the frame it switches on moves the
+film by that frame's own time, so the film runs evenly from the first frame. Before, the film
+jumped about six frames at the switch, a few frames after it started, and the leader's first
+count came a quarter of a second short.
+
+Resolume draws each moment more than once, for its preview, its output and its thumbnails, at
+the same time. From v0.1.1 only the first draw of a moment moves the film, exposes a held frame
+or advances the countdown; the others show the same film, with the same motion blur. Before,
+each extra draw could move the film on a little while the plugin was still on its own clock, so
+the strip and the countdown crept ahead and the preview and the output could disagree, and the
+extra draws lost their motion blur.
 
 Rate Beat, Start On Beat and Bar and Auto Flash follow Resolume's tempo. The plugin keeps its own
 beat from the BPM and lines it up with Resolume's position in the bar whenever one arrives, taking
@@ -412,13 +502,20 @@ both sides, on a GPU shared with other work:
 
 | | defaults (Cell) | Strip at 24 fps, 360° shutter |
 | --- | --- | --- |
-| 1280×720 | 0.08 ms | 0.12 ms |
-| 1920×1080 | 0.09 ms | 0.21 ms |
-| 3840×2160 | 0.36 ms | 0.42 ms |
+| 1280×720 | 0.07 ms | 0.13 ms |
+| 1920×1080 | 0.18 ms | 0.28 ms |
+| 3840×2160 | 0.38 ms | 0.44 ms |
 
-Under a fortieth of a 60 fps frame either way. The held frames cost memory instead: up to 40
-megapixels of 8-bit RGBA, 160 MB at worst, for a strip full of large frames. Nothing was timed
-inside Resolume.
+That's v0.1.1's verify run. The GPU is shared, so take the figures as an order of magnitude:
+across v0.1.1's runs the 720p defaults came out between 0.07 and 0.10 ms. Under a thirtieth of
+a 60 fps frame either way. The held frames cost memory instead: up to 40 megapixels of 8-bit
+RGBA, 160 MB at worst, for a strip full of large frames. Nothing was timed inside Resolume.
+
+From v0.1.1 adding either plugin no longer causes a short stall: creating the first one took
+about 3 ms, most of it a shell command to make the log folder, and now takes microseconds. Inside
+Resolume the first one also writes or checks the bundled presets (see *Presets in Resolume's
+preset menu*), which once they're installed is one small file read. The first one to start up
+its graphics still builds the leader's lettering, about 32 ms, once.
 
 ---
 
@@ -437,7 +534,26 @@ in view was exposed at once; newer pictures come in as it runs. Or Frames is on 
 doesn't move.
 
 **The strip lost its pictures.** Changing Format starts new film, and what was held is forgotten.
-A change of raster or Size keeps them.
+That includes picking a preset with a different Format. A change of raster or Size keeps them.
+
+**The film jumps a few frames just after it starts, or the leader's first count is short.** From
+v0.1.1 it shouldn't: the switch from the computer's clock to Resolume's, a few frames in, used to
+jump the film about six frames. If you still see it, it's a bug worth reporting, with the host
+and version.
+
+**The preview and the output disagree, or only one of them is blurred.** From v0.1.1 they
+shouldn't. Resolume draws the same moment again for the preview, the output and a thumbnail,
+and each of those used to be able to move the film on, and lost the motion blur. If you still
+see it, it's a bug worth reporting.
+
+**The leader has dark fringes over the layers below.** Round clear holes, at the film's edges on
+a Clear surround or round After Clear's frames. From v0.1.1 it shouldn't: SW Gauge Leader now
+hands Resolume straight alpha, as Resolume expects from a source. If it still does, report it.
+
+**Resolume stalls for a moment when you add it.** From v0.1.1 it shouldn't: creating the plugin
+used to start a shell command, a few milliseconds' work, and now takes microseconds. The first
+one in a session still spends about 32 ms building the leader's lettering when it first starts
+up its graphics (see Performance).
 
 **The soundtrack doesn't wiggle.** Nothing's arriving on Audio, Track Level is at 0, or
 Soundtracks is off. Only 35 mm Academy, 35 mm Scope and 16 mm Sound have an analogue track, and a
@@ -472,13 +588,26 @@ Windows  %LOCALAPPDATA%\gauge\logs\gauge.YYYY-MM-DD.log
 ```
 
 It records the GL vendor, renderer and version at load, which shader failed if one did, and held
-frames that couldn't be allocated.
+frames that couldn't be allocated. From v0.1.1 the folder and the file are made the first time
+the plugin starts up its graphics (when Resolume first gives it somewhere to draw), not when
+Resolume creates it, and on macOS an apostrophe in the folder's path no longer stops the log
+being written. Inside Resolume the first one also notes there when it installs or updates the
+bundled presets.
+
+Before v0.1.1 Gauge could leave some of Resolume's drawing state changed after it drew (which
+textures were bound, for one), and a host that left blending or clipping on could change its
+picture. From v0.1.1 it sets its own drawing state for its passes and gives Resolume's back
+exactly as it found it.
 
 ---
 
 ## What is verified, and what is assumed
 
-**In Resolume on a Mac:** never loaded. On Windows, see the note at the top of this guide.
+**In Resolume on a Mac:** only driven through Arena's REST API. In Arena 7.29, v0.1.1's two
+plugins load, all twelve presets are listed under SW Gauge and SW Gauge Leader and each recalls
+exactly the values it should, read back through the API, and each was drawn there as a still
+(the effect's over a test picture). Nobody has watched it moving in Arena's window. On Windows,
+see the note at the top of this guide.
 
 **In a host on a Mac:** the fleet's test host, `oxbow`, sees `SW Gauge` (`GU01`, an effect) and
 `SW Gauge Leader` (`GU02`, a source), and renders 120 frames through each. Both bundles are
@@ -508,11 +637,31 @@ every frame, 25 frames to a count, a two-frame flash, the track at the wrong spe
 holes, a resize that forgets) each fail their check, and a one-character change to the shipped
 shader is caught. Every control but the Audio input measurably changes the picture.
 
+**Added for v0.1.1**, by the same harness at both sizes: on Resolume's clock (time in
+milliseconds, the unit left to the plugin to work out), every step of the film is the host's
+frame to within 1.5e-9 of a film frame, the switch from the computer's clock included (v0.1.0
+jumped 5.6 frames), and the leader shows the right countdown frame on all 60 host frames
+(v0.1.0: 4); each moment drawn three times leaves the film, the strip and the picture exactly as
+drawn once, and a host clock that stops holds the film for eight repeats and then runs it on the
+computer's clock; the effect's output is premultiplied and the Leader's straight, a moving
+strip's part-covered pixels compositing over black and over white within 2.4e-7 of what they
+should be (v0.1.0's Leader was up to 0.215 out); both plugins give back every piece of the GL
+state a host hands them, through start-up, five draws with a change of size and shutdown, even
+from a host with everything bound and blending, clipping and culling on, and that host's picture
+is a clean host's (v0.1.0 left up to 68 things changed); each plugin's first constructor takes
+microseconds (v0.1.0's effect about 3 ms) and makes no folder, and the log appears when the
+plugin first starts up its graphics, through a path with a quote in it. Four settings drawn three
+times a moment on Resolume's clock match the same settings drawn once, byte for byte (in v0.1.0,
+three of the four differed), and the presets compiled into the plugin are the ones
+`presets/arena.json` describes.
+
 **Assumed, or not verified:**
 
-- **Never in Resolume on a Mac.** Its panel there, Resolume's audio on the Audio input and
-  Resolume's beat driving Start On, Rate Beat and Auto Flash haven't been tried. The harness drives
-  the beat with an exact bar phase.
+- **In Resolume on a Mac, only through Arena's REST API** (above), never watched moving. Its
+  panel there, Resolume's audio on the Audio input and Resolume's beat driving Start On, Rate
+  Beat and Auto Flash haven't been tried. The harness drives the beat with an exact bar phase.
+  The v0.1.1 fixes are proven by the harness against what Arena is known to do, not watched in
+  Arena. v0.1.1 on Windows: WINDOWS_PENDING.
 - **Resolume's 64 FFT bins** are taken to run evenly from 0 to 22 kHz, which nobody has measured.
   It only sets how finely the track wiggles.
 - **Placed by eye**, in the space the standards leave for them, because I couldn't find a drawing:
@@ -532,7 +681,7 @@ shader is caught. Every control but the Audio input measurably changes the pictu
   on camera footage or a film scan.
 - **The inspector shows slider positions**, not frames a second or degrees. This guide gives the
   ranges.
-- **No presets** and no OpenFX version.
+- **No Preset control**: the twelve presets are only in Resolume's own menu. No OpenFX version.
 - **The browser demo** at [gauge-demo.stoatworks-labs.com](https://gauge-demo.stoatworks-labs.com/)
   runs the plugin's own code in a web page, both plugins, but it isn't the plugin: there's no
   audio, so the track doesn't wiggle, and its tempo is a BPM field on the page rather than
