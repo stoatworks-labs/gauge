@@ -39,7 +39,7 @@ rather than captured from Resolume.*
 > every control as declared, on a machine with software rendering and no GPU or sound device.
 > Every control that can act without sound changed the picture there, bar two of the leader's,
 > Edge Print and Shutter, which were too close to call against a countdown that never sits
-> still. Nothing has played sound into it there either. v0.1.1 on Windows: WINDOWS_PENDING.
+> still. Nothing has played sound into it there either. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 > The look has only been seen on a test card and Resolume's bundled demo clips, never on camera
 > footage or a film scan. Try it on a spare layer before you put it in a show.
 >
@@ -661,7 +661,7 @@ three of the four differed), and the presets compiled into the plugin are the on
   panel there, Resolume's audio on the Audio input and Resolume's beat driving Start On, Rate
   Beat and Auto Flash haven't been tried. The harness drives the beat with an exact bar phase.
   The v0.1.1 fixes are proven by the harness against what Arena is known to do, not watched in
-  Arena. v0.1.1 on Windows: WINDOWS_PENDING.
+  Arena. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 - **Resolume's 64 FFT bins** are taken to run evenly from 0 to 22 kHz, which nobody has measured.
   It only sets how finely the track wiggles.
 - **Placed by eye**, in the space the standards leave for them, because I couldn't find a drawing:

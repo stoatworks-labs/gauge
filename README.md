@@ -16,7 +16,7 @@
 > On Windows, v0.1.0's two plugins load, register and render in Resolume Arena 7.27.1 on a
 > machine with software rendering and no GPU or sound device, every control is as declared,
 > and every control that can act without sound changed the picture there but two of the
-> leader's, which were too close to call. v0.1.1 on Windows: WINDOWS_PENDING.
+> leader's, which were too close to call. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 > The full rundown is under [Status](#status), and every control is in the
 > [user guide](docs/USER-GUIDE.md).
 
@@ -313,7 +313,7 @@ and so did 20 of the leader's 22 in one run and 17 in a second, the rest
 too close to call against a countdown that never sits still (Edge Print and Shutter in
 both runs); and Arena's log had nothing to complain about. The Audio
 input and Track Level couldn't be tried without a sound card, and nobody has looked at its
-panel there. v0.1.1 on Windows: WINDOWS_PENDING.
+panel there. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 
 The look has been seen on a test card and Resolume's bundled demo clips through `gutest
 --pipe`, never on camera footage or a real film scan. There's a

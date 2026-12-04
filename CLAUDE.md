@@ -193,7 +193,7 @@ the leader.
   not watched in Arena. `oxbow` loads both bundles.
 - Windows: v0.1.0 gated in Arena 7.27.1 on win-lab (llvmpipe, no sound): 15 passed, audio skipped; effect 24 live,
   leader 20 live (17 in a second run), the rest inconclusive; plugin-bench
-  `arena/expect/gauge.json`. v0.1.1 on Windows: WINDOWS_PENDING.
+  `arena/expect/gauge.json`. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 - Seen on a test card and Resolume's demo clips through `--pipe`, never on camera footage.
 - No OpenFX port, no Preset control (the twelve presets are Arena-only). The browser demo
   has no audio and a simulated tempo (AGENTS.md, "The browser demo").

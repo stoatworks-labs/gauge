@@ -17,7 +17,7 @@ CMake, universal macOS bundles and Windows DLLs. MIT. Public at
 `stoatworks-labs.com/software/gauge/guide/`. **v0.1.1** adds twelve Arena-native presets
 (six each, see *Arena-native presets*) and the fixes under "Resolume's habits, found for
 v0.1.1" in the traps. On macOS Resolume has only driven it through Arena 7.29's REST API (the
-presets); v0.1.1 on Windows: WINDOWS_PENDING.
+presets); v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 
 Asked for by Allan on 2026-10-12: "emulates the actual film strip, so it adds
 perforations, frame lines, borders etc … an anamorphic style squeeze … a full screen
@@ -470,7 +470,7 @@ presets step included: 62 ok lines before the presets step (52 in v0.1.0), 63 wi
   run 2 on the release build, the rest inconclusive against its moving countdown (Edge Print
   and Shutter in both; Squeeze, Soundtracks and Travel in run 2 only); none dead. The expectation is plugin-bench
   `arena/expect/gauge.json`. Audio, Track Level and the event buttons were never fed or
-  pressed there. v0.1.1 on Windows: WINDOWS_PENDING.
+  pressed there. v0.1.1 on Windows: Arena 7.27.1 on win-lab (Mesa llvmpipe) loaded both plugins with every control as declared and listed and recalled all 12 presets exactly; the gate passed 14 checks, and its one failure was controls that can't act on its single still picture (1 skipped).
 
 - **The workflows** are adapted from rebate and jackpot and hadn't run before v0.1.0.
   They are for a public repo only, which this now is.
